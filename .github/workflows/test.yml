@@ -35,6 +35,6 @@ jobs:
       - name: Install DisplayConfig for the test user
         run: |
           Install-PackageProvider NuGet -MinimumVersion 2.8.5.201 -Scope CurrentUser -Force
-          Install-Module DisplayConfig -RequiredVersion 6.1.0 -Scope CurrentUser -Force
+          Install-Module DisplayConfig -RequiredVersion 6.1.0 -Scope CurrentUser -Force -AllowClobber
       - name: Check in-memory changes and the Windows display reader
         run: ./tests/DisplayConfig.Tests.ps1
