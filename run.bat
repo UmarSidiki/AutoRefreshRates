@@ -165,19 +165,22 @@ if not exist "%OUTPUT_XML%" (
 :: Create the scheduled task
 echo   - Registering scheduled task...
 schtasks /create /tn "%TASK_NAME%" /xml "%OUTPUT_XML%" /f > nul
-if %errorlevel% neq 0 (
-    echo %RED%%BOLD%ERROR: Failed to create the scheduled task '%TASK_NAME%'.%RESET%
-    echo %RED%Try running this script as an administrator.%RESET%
-) else (
-    echo %GREEN%SUCCESS: Scheduled task '%TASK_NAME%' created successfully.%RESET%
-)
+set "TASK_RESULT=%errorlevel%"
 
-:: Cleanup
+:: Preserve the registration result across cleanup.
 del "%TEMPLATE_XML%"
 del "%OUTPUT_XML%"
-
 popd
 
+if not "%TASK_RESULT%"=="0" (
+    echo %RED%%BOLD%ERROR: Failed to create the scheduled task '%TASK_NAME%'.%RESET%
+    echo %RED%Try running this script as an administrator.%RESET%
+    echo %YELLOW%Press any key to exit...%RESET%
+    pause > nul
+    exit /b %TASK_RESULT%
+)
+
+echo %GREEN%SUCCESS: Scheduled task '%TASK_NAME%' created successfully.%RESET%
 echo.
 echo %GREEN%%BOLD%Installation complete!%RESET%
 echo.

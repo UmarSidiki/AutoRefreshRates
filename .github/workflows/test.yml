@@ -1,0 +1,40 @@
+name: Refresh rate tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Simulate power and display changes
+        shell: pwsh
+        run: ./tests/RefreshRate.Tests.ps1
+      - name: Check scheduled task behavior
+        shell: pwsh
+        run: ./tests/Task.Tests.ps1
+
+  windows:
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: powershell
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run simulations under Windows PowerShell 5.1
+        run: ./tests/RefreshRate.Tests.ps1
+      - name: Check scheduled task behavior
+        run: ./tests/Task.Tests.ps1
+      - name: Install DisplayConfig for the test user
+        run: |
+          Install-PackageProvider NuGet -MinimumVersion 2.8.5.201 -Scope CurrentUser -Force
+          Install-Module DisplayConfig -RequiredVersion 6.1.0 -Scope CurrentUser -Force
+      - name: Check in-memory changes and the Windows display reader
+        run: ./tests/DisplayConfig.Tests.ps1

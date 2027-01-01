@@ -16,12 +16,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Zip repository content
-        run: zip -r auto-refreshrate.zip . -x ".git/*" ".github/*"
+        run: git archive --format=zip --output=auto-refreshrate.zip HEAD run.bat uninstall.bat Readme.md lib template
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: release-asset.zip
+          files: auto-refreshrate.zip
+          fail_on_unmatched_files: true
           tag_name: ${{ github.ref_name }}
           name: Release ${{ github.ref_name }}
           draft: false
